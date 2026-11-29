@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { KofiModal } from "@/components/kofi-modal";
 import { LinkedInIcon, XLogoIcon } from "@/components/social-links";
 import { track, trackShare, withShareTags } from "@/lib/analytics";
-import { BUY_ME_A_COFFEE_URL, CONSULTING_HREF, CONTACT_EMAIL, FOUNDER_NAME, LINKEDIN_URL, SHARE_URL, X_URL } from "@/lib/support-links";
+import { CONSULTING_HREF, CONTACT_EMAIL, FOUNDER_NAME, LINKEDIN_URL, SHARE_URL, X_URL } from "@/lib/support-links";
 
 // "About & Support StatsPuck": the quiet sign-off at the bottom of the home page.
 // Name and profile links come from src/lib/support-links.ts.
@@ -15,6 +16,8 @@ const STACK_BUTTON =
 
 export function AboutSupport() {
   const [toast, setToast] = useState("");
+  const [kofiOpen, setKofiOpen] = useState(false);
+  const closeKofi = useCallback(() => setKofiOpen(false), []);
 
   async function share() {
     const link = withShareTags(SHARE_URL, "copy_link");
@@ -76,17 +79,18 @@ export function AboutSupport() {
                 <path d="M8 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10h-2V7H10v2H8V7zm-4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8zm2 0v8h8v-8H6z" />
               </svg>
             </button>
-            {/* Ko-fi page: BUY_ME_A_COFFEE_URL in src/lib/support-links.ts */}
-            <a
-              href={BUY_ME_A_COFFEE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track("Support click", { destination: "ko-fi", page: window.location.pathname })}
-              className={STACK_BUTTON}
+            {/* Opens the Ko-fi tip panel in an on-page modal (src/components/kofi-modal.tsx). */}
+            <button
+              type="button"
+              onClick={() => {
+                track("Support click", { destination: "ko-fi", page: window.location.pathname });
+                setKofiOpen(true);
+              }}
+              className={`${STACK_BUTTON} text-left`}
             >
               <span>Buy Me a Coffee</span>
               <span className="text-[#38BDF8]">☕</span>
-            </a>
+            </button>
             <Link href={CONSULTING_HREF} className={STACK_BUTTON}>
               <span>Front Office & Consulting Inquiries</span>
               <span className="text-[#38BDF8]">→</span>
@@ -97,6 +101,7 @@ export function AboutSupport() {
           </div>
         </div>
       </div>
+      {kofiOpen ? <KofiModal onClose={closeKofi} /> : null}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">
         {toast ? <span className="rounded-full border border-[#10B981]/40 bg-[#0B0D10] px-4 py-2 text-sm text-[#10B981] shadow-lg">{toast}</span> : null}
       </div>
