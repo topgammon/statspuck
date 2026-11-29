@@ -42,7 +42,7 @@ export function WeightBars({ rows, caption }: { rows: Weight[]; caption?: string
                 {row.label}
                 {row.note ? <span className="text-[#64748B]"> · {row.note}</span> : null}
               </span>
-              <span className="font-semibold text-[#F8FAFC] tabular-nums">{pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%</span>
+              <span className="font-semibold text-[#F8FAFC] tabular-nums">{Number.isInteger(Math.round(pct * 10) / 10) || pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%</span>
             </li>
           );
         })}
