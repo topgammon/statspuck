@@ -30,7 +30,7 @@ export const modules: ModuleInfo[] = [
     ],
   },
   {
-    name: "Development Path",
+    name: "Development",
     status: "LIVE NOW",
     href: "/development",
     live: true,

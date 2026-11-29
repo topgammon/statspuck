@@ -9,7 +9,7 @@ import { development } from "@/lib/development";
 import { playerHref } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Development Path",
+  title: "Development",
   description: "How NHL draft picks actually get to the NHL: league-by-league pathways, graduation odds by draft slot, and the Make The Show path optimizer.",
 };
 
@@ -25,7 +25,7 @@ export default function DevelopmentPage() {
   return (
     <div>
       <section className="max-w-3xl">
-        <p className="text-sm font-semibold tracking-[0.2em] text-[#E11D48] uppercase">Development Path</p>
+        <p className="text-sm font-semibold tracking-[0.2em] text-[#E11D48] uppercase">Development</p>
         <h1 className="display mt-2 text-5xl leading-[0.95] font-bold sm:text-6xl">How prospects actually make the show.</h1>
         <p className="mt-4 text-lg text-[#94A3B8]">
           Every pick from 2005 to {development.matureThrough}, traced league by league from draft day through year four, then to how their career turned out. Pick a

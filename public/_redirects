@@ -18,6 +18,5 @@
 /eras/:slug                  /gms/:slug?tab=draft            301
 /drafts                      /draft-rater/drafts             301
 /drafts/:year                /draft-rater/drafts/:year       301
-/methodology                 /draft-rater/methodology        301
-/method                      /draft-rater/methodology        301
+/method                      /methodology                    301
 /board                       /draft-rater                    301

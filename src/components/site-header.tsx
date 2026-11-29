@@ -4,6 +4,7 @@ import { HeaderSearch } from "@/components/nav-controls";
 import { SocialLinks } from "@/components/social-links";
 import { StatsPuckBadge } from "@/components/wordmark";
 import { teams } from "@/lib/data";
+import { INFO_LINKS, NAV } from "@/lib/nav";
 import { teamHref } from "@/lib/routes";
 
 // Top nav. Left: logo. Center: compact search (hidden on the home hero until scrolled).
@@ -25,50 +26,14 @@ export function SiteHeader() {
   );
 }
 
+// Footer columns follow the ☰ menu (src/lib/nav.ts): every tool in menu order, then Leaderboards, then Info.
+const toolLinks = NAV.flatMap((entry) => (entry.kind === "link" ? [entry] : entry.label === "Leaderboards" ? [] : entry.items));
+const boardLinks = NAV.flatMap((entry) => (entry.kind === "group" && entry.label === "Leaderboards" ? entry.items : []));
+
 const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
-  {
-    title: "Tools",
-    links: [
-      { href: "/draft-rater", label: "Draft Rater" },
-      { href: "/draft-rater/drafts", label: "Draft Classes" },
-      { href: "/development", label: "Development Path" },
-      { href: "/trade-machine", label: "Trade Machine" },
-      { href: "/trade-machine/rater", label: "Trade Rater" },
-      { href: "/trade-machine/trees", label: "Trade Trees" },
-      { href: "/trade-machine/rankings", label: "Franchise Rankings" },
-      { href: "/ufa-tracker", label: "UFA & RFA Tracker" },
-      { href: "/lottery", label: "Draft Lottery Simulator" },
-      { href: "/perfect-roster", label: "Perfect Roster" },
-      { href: "/trophies", label: "Trophy Favorites" },
-      { href: "/card-studio", label: "Card Studio" },
-      { href: "/rumors", label: "Rumor & Buzz Tracker" },
-      { href: "/game-edge", label: "Game Edge" },
-      { href: "/ref-watch", label: "Ref Watch" },
-    ],
-  },
-  {
-    title: "Leaderboards",
-    links: [
-      { href: "/leaderboards", label: "Overall Skill" },
-      { href: "/leaderboards?board=teams", label: "Teams" },
-      { href: "/leaderboards?board=gms", label: "General Managers" },
-      { href: "/leaderboards?board=contracts", label: "Best Contract Value" },
-      { href: "/leaderboards?board=steals", label: "Draft Steals" },
-      { href: "/leaderboards?board=trophies", label: "Trophy Favorites" },
-      { href: "/leaderboards?board=lottery", label: "Lottery Luck" },
-      { href: "/leaderboards?board=milestones", label: "Milestone Watch" },
-      { href: "/leaderboards?board=seasons", label: "Season Leaders" },
-    ],
-  },
-  {
-    title: "About",
-    links: [
-      { href: "/draft-rater/methodology", label: "Methodology" },
-      { href: "/#about", label: "About / Support" },
-      { href: "/contact", label: "Contact" },
-      { href: "/", label: "Home" },
-    ],
-  },
+  { title: "Tools", links: toolLinks },
+  { title: "Leaderboards", links: boardLinks },
+  { title: "About", links: [...INFO_LINKS, { href: "/", label: "Home" }] },
 ];
 
 export function SiteFooter() {

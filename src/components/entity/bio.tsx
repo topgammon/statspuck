@@ -228,8 +228,8 @@ export function CapBar({ abbr }: { abbr: string }) {
 
 const SOON: Record<string, { module: string; title: string; points: string[] }> = {
   development: {
-    module: "Development Path",
-    title: "Development Path",
+    module: "Development",
+    title: "Development",
     points: ["League-by-league path to the NHL", "Graduation odds by draft slot and age", "How this compares to similar prospects"],
   },
   asset: {

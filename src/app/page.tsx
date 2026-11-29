@@ -51,7 +51,7 @@ export default function HomePage() {
         .slice(0, 3)
         .map((team) => ({ href: teamHref(team.abbr, "draft-dev"), name: team.name, image: { kind: "team", abbr: team.abbr }, value: letter(team.letter) })),
     },
-    "Development Path": {
+    Development: {
       title: "Top development teams",
       rows: devBoard.slice(0, 3).map((row) => ({ href: teamHref(row.abbr, "draft-dev"), name: row.name, image: { kind: "team", abbr: row.abbr }, value: letter(row.letter) })),
     },
