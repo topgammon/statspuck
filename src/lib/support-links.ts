@@ -1,8 +1,8 @@
 // Links for the "About & Support StatsPuck" section on the home page.
 // FOUNDER: swap these placeholders for your real links any time. Nothing else needs to change.
 
-/** Your Buy Me a Coffee page, e.g. "https://buymeacoffee.com/statspuck". */
-export const BUY_ME_A_COFFEE_URL = "#buy-me-a-coffee";
+/** Support / tip page behind the "Buy Me a Coffee" button (Ko-fi). */
+export const BUY_ME_A_COFFEE_URL = "https://ko-fi.com/statspuck";
 
 /** Founder name shown in the About section. */
 export const FOUNDER_NAME = "Vadim Kozlov";

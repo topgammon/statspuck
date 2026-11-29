@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LinkedInIcon, XLogoIcon } from "@/components/social-links";
-import { trackShare, withShareTags } from "@/lib/analytics";
+import { track, trackShare, withShareTags } from "@/lib/analytics";
 import { BUY_ME_A_COFFEE_URL, CONSULTING_HREF, CONTACT_EMAIL, FOUNDER_NAME, LINKEDIN_URL, SHARE_URL, X_URL } from "@/lib/support-links";
 
 // "About & Support StatsPuck": the quiet sign-off at the bottom of the home page.
@@ -76,8 +76,14 @@ export function AboutSupport() {
                 <path d="M8 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10h-2V7H10v2H8V7zm-4 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8zm2 0v8h8v-8H6z" />
               </svg>
             </button>
-            {/* Placeholder link: swap BUY_ME_A_COFFEE_URL in src/lib/support-links.ts */}
-            <a href={BUY_ME_A_COFFEE_URL} target={BUY_ME_A_COFFEE_URL.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={STACK_BUTTON}>
+            {/* Ko-fi page: BUY_ME_A_COFFEE_URL in src/lib/support-links.ts */}
+            <a
+              href={BUY_ME_A_COFFEE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("Support click", { destination: "ko-fi", page: window.location.pathname })}
+              className={STACK_BUTTON}
+            >
               <span>Buy Me a Coffee</span>
               <span className="text-[#38BDF8]">☕</span>
             </a>
