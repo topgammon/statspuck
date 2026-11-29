@@ -62,9 +62,10 @@ export async function onRequestPost(context) {
     id = row ? row.id : null;
   }
 
-  // Email notification.
-  let emailed = false;
-  if (env.MAILER) {
+  // Email notification runs in the background (waitUntil) so the visitor gets "sent" right away.
+  // If the database save failed, the email is the only copy, so we wait for it instead.
+  const notify = async () => {
+    if (!env.MAILER) return false;
     const label = kind === "feedback" ? `Feedback: ${data.topic || "General"}` : `Contact: ${data.topic || "General"}`;
     const lines = [
       `${label}${site !== "statspuck.com" ? `  (sent from ${site})` : ""}`,
@@ -88,13 +89,19 @@ export async function onRequestPost(context) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ subject, text: lines.join("\n"), replyTo: data.email || undefined }),
     }).catch(() => null);
-    emailed = !!(res && res.ok);
+    const emailed = !!(res && res.ok);
     if (emailed && id && env.INBOX) {
       await env.INBOX.prepare("UPDATE submissions SET emailed = 1 WHERE id = ?").bind(id).run().catch(() => null);
     }
-  }
+    return emailed;
+  };
 
-  if (!id && !emailed) return json({ ok: false, error: "We couldn't send that right now. Please email info@statspuck.com instead." }, 502);
+  if (id) {
+    context.waitUntil(notify());
+    return json({ ok: true });
+  }
+  const emailed = await notify();
+  if (!emailed) return json({ ok: false, error: "We couldn't send that right now. Please email info@statspuck.com instead." }, 502);
   return json({ ok: true });
 }
 

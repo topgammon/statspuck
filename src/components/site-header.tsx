@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MenuDrawer } from "@/components/menu-drawer";
 import { HeaderSearch } from "@/components/nav-controls";
+import { SocialLinks } from "@/components/social-links";
 import { StatsPuckBadge } from "@/components/wordmark";
 import { teams } from "@/lib/data";
 import { teamHref } from "@/lib/routes";
@@ -81,6 +82,10 @@ export function SiteFooter() {
               <span className="display text-lg font-bold tracking-[0.04em]">STATSPUCK</span>
             </Link>
             <p className="mt-3 text-sm text-[#94A3B8]">Hockey decisions, backed by math.</p>
+            <SocialLinks className="mt-4" />
+            <a href="mailto:info@statspuck.com" className="mt-3 inline-block text-sm text-[#94A3B8] transition hover:text-white">
+              info@statspuck.com
+            </a>
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
