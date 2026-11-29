@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Barlow, Oswald } from "next/font/google";
+import { BetaBar } from "@/components/beta-bar";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "@/lib/analytics";
+import { BETA_HIDE_SCRIPT } from "@/lib/beta";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -30,11 +34,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${barlow.variable} ${oswald.variable}`} data-scroll-behavior="smooth">
+    <html lang="en" className={`${barlow.variable} ${oswald.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BETA_HIDE_SCRIPT }} />
+        {UMAMI_WEBSITE_ID ? <script defer src={UMAMI_SCRIPT_URL} data-website-id={UMAMI_WEBSITE_ID} /> : null}
+      </head>
       <body className="min-h-svh antialiased">
+        <BetaBar />
         <SiteHeader />
         <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
         <SiteFooter />
+        <FeedbackWidget />
       </body>
     </html>
   );

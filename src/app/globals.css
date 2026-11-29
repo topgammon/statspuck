@@ -15,6 +15,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Beta bar stays hidden once a visitor closes it (see src/components/beta-bar.tsx). */
+html[data-beta-dismissed] .beta-bar {
+  display: none;
+}
+
 body {
   position: relative;
   isolation: isolate;

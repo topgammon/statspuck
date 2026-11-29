@@ -6,6 +6,7 @@ import { CompareCard, DraftCard, FORMATS, RankCard, ScoutCard, TeamCompareCard, 
 import { hexA, luminance } from "@/components/share-cards";
 import { TeamLogo } from "@/components/team-logo";
 import { TogglePill } from "@/components/toggle-pill";
+import { trackShare, withShareTags } from "@/lib/analytics";
 import type { StudioData, StudioPlayer, StudioTeam } from "@/lib/card-studio-data";
 import { computeTrade, decodeTrade, encodeTrade, indexTrade, pickKey, pickRating, playerRating, type TradeItem } from "@/lib/trade-calc";
 import type { TradeData } from "@/lib/trade-data";
@@ -499,7 +500,7 @@ export function CardStudio() {
           </Panel>
         </aside>
 
-        <Preview format={format} fileSlug={fileSlug || "card"} accent={accent}>
+        <Preview format={format} fileSlug={fileSlug || "card"} kind={template} accent={accent}>
           {card}
         </Preview>
       </div>
@@ -745,7 +746,8 @@ function TradeBuilder({
 /* Preview + export                                                    */
 /* ------------------------------------------------------------------ */
 
-function Preview({ format, fileSlug, accent, children }: { format: StudioFormat; fileSlug: string; accent: string; children: ReactNode }) {
+function Preview({ format, fileSlug, kind, accent, children }: { format: StudioFormat; fileSlug: string; kind: string; accent: string; children: ReactNode }) {
+  const shareInfo = { item: fileSlug, kind, format };
   const size = FORMATS[format];
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -789,6 +791,7 @@ function Preview({ format, fileSlug, accent, children }: { format: StudioFormat;
       }
       // Safari needs the ClipboardItem to be created inside the click, with a promise.
       await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob() })]);
+      trackShare("copy_image", "card_studio", shareInfo);
       note("PNG copied to clipboard!");
     } catch {
       note("Could not copy the image");
@@ -807,11 +810,23 @@ function Preview({ format, fileSlug, accent, children }: { format: StudioFormat;
       link.download = `statspuck-${fileSlug}-${format}.png`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+      trackShare("download", "card_studio", shareInfo);
       note("PNG downloaded");
     } catch {
       note("Could not save the image");
     } finally {
       setBusy("");
+    }
+  }
+
+  async function copyLink() {
+    const link = withShareTags(window.location.href, "copy_link");
+    trackShare("copy_link", "card_studio", shareInfo);
+    try {
+      await navigator.clipboard.writeText(link);
+      note("Card link copied!");
+    } catch {
+      window.prompt("Copy your card link:", link);
     }
   }
 
@@ -853,6 +868,14 @@ function Preview({ format, fileSlug, accent, children }: { format: StudioFormat;
             {busy === "save" ? "Saving…" : "Download PNG"}
           </button>
         </div>
+        <button
+          type="button"
+          onClick={copyLink}
+          disabled={!children}
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#262B36] bg-[#0B0D10] px-4 py-2.5 text-sm font-semibold text-[#F8FAFC] transition hover:border-[#38BDF8]/60 disabled:opacity-50"
+        >
+          Copy link to this card
+        </button>
         <p className="mt-2 text-xs text-[#94A3B8]">The address bar always holds a link to this exact card, so you can bookmark or share it.</p>
       </div>
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center">

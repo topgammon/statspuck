@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { CapMeter } from "@/components/cap-meter";
+import { trackShare, withShareTags } from "@/lib/analytics";
 import { letterFor } from "@/lib/grade";
 import type { RosterPlayer, Slot } from "@/lib/perfect-roster";
 
@@ -213,7 +214,8 @@ export function RosterBuilder({
   }
 
   async function share() {
-    const url = `${window.location.origin}${window.location.pathname}?r=${roster.map((id) => id ?? 0).join(".")}#build`;
+    const url = withShareTags(`${window.location.origin}${window.location.pathname}?r=${roster.map((id) => id ?? 0).join(".")}#build`, "copy_link");
+    trackShare("copy_link", "roster_builder", { item: "Custom roster", kind: "roster" });
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);

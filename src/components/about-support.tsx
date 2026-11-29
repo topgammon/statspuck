@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
+import { trackShare, withShareTags } from "@/lib/analytics";
 import { BUY_ME_A_COFFEE_URL, CONSULTING_HREF, SHARE_URL } from "@/lib/support-links";
 
 // "About & Support StatsPuck": the quiet sign-off at the bottom of the home page.
@@ -9,11 +11,13 @@ export function AboutSupport() {
   const [toast, setToast] = useState("");
 
   async function share() {
+    const link = withShareTags(SHARE_URL, "copy_link");
+    trackShare("copy_link", "about", { item: "StatsPuck home", kind: "site" });
     try {
-      await navigator.clipboard.writeText(SHARE_URL);
+      await navigator.clipboard.writeText(link);
       setToast("Link Copied!");
     } catch {
-      setToast(SHARE_URL);
+      setToast(link);
     }
     window.setTimeout(() => setToast(""), 2200);
   }
@@ -60,13 +64,13 @@ export function AboutSupport() {
               <span>Buy Me a Coffee</span>
               <span className="text-[#38BDF8]">☕</span>
             </a>
-            <a
+            <Link
               href={CONSULTING_HREF}
               className="flex items-center justify-between gap-3 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/[0.06] px-4 py-3 text-sm font-semibold text-[#F8FAFC] transition hover:border-[#38BDF8]"
             >
               <span>Front Office & Consulting Inquiries</span>
               <span className="text-[#38BDF8]">→</span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>

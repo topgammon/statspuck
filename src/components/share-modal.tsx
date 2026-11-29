@@ -4,6 +4,7 @@ import { domToBlob } from "modern-screenshot";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ShareCardView, type ShareCardModel } from "@/components/share-cards";
 import { TogglePill } from "@/components/toggle-pill";
+import { trackShare, withShareTags, type ShareMethod } from "@/lib/analytics";
 import { canonicalUrl } from "@/lib/site";
 
 export type ShareFormat = "wide" | "square";
@@ -81,6 +82,7 @@ function ShareModal({
   // Fit the whole card inside the preview area, never crop it.
   const scale = stage.width > 0 ? Math.min(stage.width / size.width, stage.height / size.height) : 0;
   const url = canonicalUrl(path, search);
+  const shareInfo = { item: title, kind: card.kind, format };
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -136,6 +138,7 @@ function ShareModal({
         return;
       }
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      trackShare("copy_image", "share_modal", shareInfo);
       note("Image copied!");
     } catch {
       note("Could not copy the image");
@@ -154,6 +157,7 @@ function ShareModal({
       link.download = `statspuck-${card.kind === "trade" ? "trade-machine" : "draft-rater"}-${fileSlug}.png`;
       link.click();
       URL.revokeObjectURL(href);
+      trackShare("download", "share_modal", shareInfo);
       note("Image saved");
     } catch {
       note("Could not save the image");
@@ -163,19 +167,21 @@ function ShareModal({
   }
 
   async function copyLink() {
+    const link = withShareTags(url, "copy_link");
+    trackShare("copy_link", "share_modal", shareInfo);
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(link);
       note("Link copied!");
     } catch {
-      note(url);
+      note(link);
     }
   }
 
-  function openShare(href: string) {
-    window.open(href, "_blank", "noopener,noreferrer");
+  function openShare(method: ShareMethod, build: (link: string, post: string) => string) {
+    const link = withShareTags(url, method);
+    trackShare(method, "share_modal", shareInfo);
+    window.open(build(link, `${summary} ${link}`), "_blank", "noopener,noreferrer");
   }
-
-  const post = `${summary} ${url}`;
 
   const previewW = Math.floor(size.width * scale);
   const previewH = Math.floor(size.height * scale);
@@ -250,16 +256,19 @@ function ShareModal({
             <span className="h-px flex-1 bg-[#262B36]" />
           </div>
           <div className="mt-3 grid grid-cols-4 gap-2">
-            <SocialButton label="X" onClick={() => openShare(`https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}`)}>
+            <SocialButton label="X" onClick={() => openShare("x", (_, post) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}`)}>
               <XIcon />
             </SocialButton>
-            <SocialButton label="Reddit" onClick={() => openShare(`https://www.reddit.com/submit?title=${encodeURIComponent(summary)}&url=${encodeURIComponent(url)}`)}>
+            <SocialButton
+              label="Reddit"
+              onClick={() => openShare("reddit", (link) => `https://www.reddit.com/submit?title=${encodeURIComponent(summary)}&url=${encodeURIComponent(link)}`)}
+            >
               <RedditIcon />
             </SocialButton>
-            <SocialButton label="Bluesky" onClick={() => openShare(`https://bsky.app/intent/compose?text=${encodeURIComponent(post)}`)}>
+            <SocialButton label="Bluesky" onClick={() => openShare("bluesky", (_, post) => `https://bsky.app/intent/compose?text=${encodeURIComponent(post)}`)}>
               <BlueskyIcon />
             </SocialButton>
-            <SocialButton label="Facebook" onClick={() => openShare(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`)}>
+            <SocialButton label="Facebook" onClick={() => openShare("facebook", (link) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`)}>
               <FacebookIcon />
             </SocialButton>
           </div>

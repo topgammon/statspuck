@@ -1,0 +1,36 @@
+# Cloudflare Pages response headers (static, no Worker needed).
+
+# Keep staging and preview copies out of search results. Only statspuck.com is indexed.
+# (Replaces the old functions/_middleware.js, which ran a Worker on every single file.)
+https://staging.statspuck.com/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# Build files have a content hash in their name, so they never change: cache for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Logos and artwork rarely change: cache for a day, refresh quietly in the background.
+/logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/trophy-art/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/statspuck-logo-480.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/statspuck-logo.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Never cache the contact / feedback endpoints.
+/api/contact
+  Cache-Control: no-store

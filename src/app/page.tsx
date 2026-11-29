@@ -107,12 +107,8 @@ export default function HomePage() {
     <div>
       {/* Full-screen hero: header + logo + search fill the first screen; tools start below the fold. */}
       <section className="relative -mt-8 flex min-h-[calc(100svh-4.25rem)] flex-col items-center justify-center pb-16 text-center">
-        <span className="hidden sm:block">
-          <StatsPuckBadge height={250} />
-        </span>
-        <span className="sm:hidden">
-          <StatsPuckBadge height={170} />
-        </span>
+        {/* One logo, sized by screen width (170px tall on phones, 250px from sm up). */}
+        <StatsPuckBadge sizeClass="h-[170px] sm:h-[250px]" priority />
         <h1 className="display mt-8 text-4xl leading-[1.02] font-bold sm:text-6xl">
           Every hockey decision, <span className="text-[#38BDF8]">settled by the math.</span>
         </h1>
