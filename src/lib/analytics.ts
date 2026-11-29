@@ -1,6 +1,6 @@
 // Umami analytics (free, cookieless). The script tag lives in src/app/layout.tsx.
-// FOUNDER: paste your Umami "Website ID" below once your account is set up. Until then nothing is tracked.
-export const UMAMI_WEBSITE_ID = "";
+// Umami "Website ID" for statspuck.com (Umami Cloud, free Hobby plan).
+export const UMAMI_WEBSITE_ID = "7bf7d034-171c-4d12-a5a9-61adffb9bad8";
 export const UMAMI_SCRIPT_URL = "https://cloud.umami.is/script.js";
 
 type EventData = Record<string, string | number | boolean | null | undefined>;
